@@ -1,0 +1,3 @@
+nvidia-open
+nvidia-driver-libs:i386
+nvidia-driver-pinning-620

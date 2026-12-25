@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar o OS Próprio
+Comment=Grava o sistema no computador
+Exec=/usr/bin/instalar-osproprio
+Icon=osproprio
+Terminal=false
+Categories=System;

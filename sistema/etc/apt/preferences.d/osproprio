@@ -1,0 +1,18 @@
+# Vídeo, som e firmware mais novos vêm do backports; o resto fica no Debian estável.
+Package: src:mesa:any src:gamescope:any src:pipewire:any src:wireplumber:any src:firmware-nonfree:any src:libdrm:any src:directx-headers:any
+Pin: release n=trixie-backports
+Pin-Priority: 900
+
+# O driver de vídeo vem só da NVIDIA; o do Debian é antigo demais para este kernel.
+Package: *nvidia*:any libxnvctrl0:any
+Pin: origin developer.download.nvidia.com
+Pin-Priority: 1000
+
+# Kernel do Debian não entra: este sistema usa o kernel oficial compilado à parte.
+Package: linux-image-* linux-headers-*
+Pin: release o=Debian
+Pin-Priority: -1
+
+Package: linux-image-* linux-headers-*
+Pin: release o=Debian Backports
+Pin-Priority: -1

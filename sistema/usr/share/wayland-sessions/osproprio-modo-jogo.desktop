@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Modo Jogo
+Comment=Steam em tela cheia, no estilo do SteamOS
+Exec=/usr/bin/osproprio-modo-jogo
+Type=Application
+DesktopNames=gamescope

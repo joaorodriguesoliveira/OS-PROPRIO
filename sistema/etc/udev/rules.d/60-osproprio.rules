@@ -1,0 +1,6 @@
+# Agendador de disco: kyber em SSD, bfq em HD (o jogo não trava enquanto a Steam instala outro)
+ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="kyber"
+ACTION=="add|change", KERNEL=="sd[a-z]*", ENV{DEVTYPE}=="disk", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="kyber"
+ACTION=="add|change", KERNEL=="sd[a-z]*", ENV{DEVTYPE}=="disk", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+# Sincronização rápida do Proton/Wine
+KERNEL=="ntsync", MODE="0666"

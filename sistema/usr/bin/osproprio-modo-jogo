@@ -1,0 +1,9 @@
+#!/bin/sh
+# Sessão de tela cheia estilo SteamOS: gamescope direto na placa, com a Steam por cima.
+export PATH="$PATH:/usr/games"
+export XDG_CURRENT_DESKTOP=gamescope XDG_SESSION_TYPE=wayland
+export GBM_BACKEND=${GBM_BACKEND:-$( [ -e /proc/driver/nvidia/version ] && echo nvidia-drm )}
+[ -n "$GBM_BACKEND" ] || unset GBM_BACKEND
+log="${XDG_STATE_HOME:-$HOME/.local/state}/modo-jogo.log"
+mkdir -p "$(dirname "$log")"
+exec gamescope --steam --mangoapp -- steam -gamepadui > "$log" 2>&1

@@ -1,0 +1,30 @@
+---
+componentName: osproprio
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,620px
+windowPlacement: center
+strings:
+    productName: "OS Próprio"
+    shortProductName: "OS Próprio"
+    version: "1.0"
+    shortVersion: "1.0"
+    versionedName: "OS Próprio 1.0"
+    shortVersionedName: "OS Próprio 1.0"
+    bootloaderEntryName: "osproprio"
+    productUrl: "https://github.com/joaorodriguesoliveira/OS-PROPRIO"
+    supportUrl: "https://github.com/joaorodriguesoliveira/OS-PROPRIO"
+sidebar: widget
+navigation: widget
+images:
+    productLogo: "logo.png"
+    productIcon: "logo.png"
+    productWelcome: "logo.png"
+slideshow: "show.qml"
+style:
+    SidebarBackground: "#24244c"
+    SidebarText: "#ffffff"
+    SidebarTextCurrent: "#ffffff"
+    SidebarBackgroundCurrent: "#4a2e76"
+slideshowAPI: 2

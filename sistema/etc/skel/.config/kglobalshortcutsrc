@@ -1,0 +1,19 @@
+[kwin]
+Overview=Ctrl+Up\tMeta+F3,Meta+W,Toggle Overview
+Window Close=Meta+Q\tAlt+F4,Alt+F4,Close Window
+Window Minimize=Meta+M\tMeta+PgDown,Meta+PgDown,Minimize Window
+Window Fullscreen=Ctrl+Meta+F,,Make Window Fullscreen
+Walk Through Windows=Meta+Tab\tAlt+Tab,Alt+Tab,Walk Through Windows
+Walk Through Windows (Reverse)=Meta+Shift+Tab\tAlt+Shift+Tab,Alt+Shift+Tab,Walk Through Windows (Reverse)
+Walk Through Windows of Current Application=Meta+`\tAlt+`,Alt+`,Walk Through Windows of Current Application
+
+[ksmserver]
+Lock Session=Ctrl+Meta+Q\tScreensaver,Meta+L\tScreensaver,Lock Session
+
+[services][org.kde.krunner.desktop]
+_launch=Meta+Space\tAlt+Space\tAlt+F2\tSearch
+
+[services][org.kde.spectacle.desktop]
+FullScreenScreenShot=Meta+Shift+3\tShift+Print
+RectangularRegionScreenShot=Meta+Shift+4\tMeta+Shift+Print
+_launch=Meta+Shift+5\tPrint

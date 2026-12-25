@@ -1,0 +1,9 @@
+#!/bin/sh
+# Roda um jogo com prioridade e medidor de FPS.
+# Na Steam: Propriedades > Opções de inicialização > jogo %command%
+if [ $# -eq 0 ]; then
+  echo "uso: jogo PROGRAMA [opções]   (na Steam: jogo %command%)" >&2
+  exit 2
+fi
+PATH="$PATH:/usr/games"
+exec gamemoderun mangohud "$@"

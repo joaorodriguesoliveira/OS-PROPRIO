@@ -1,0 +1,13 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "OS Próprio" }],
+    "Category": "",
+    "Description": "OS Próprio Claro",
+    "Id": "org.osproprio.claro",
+    "License": "GPL-2.0-or-later",
+    "Name": "OS Próprio Claro",
+    "Version": "1.0"
+  },
+  "X-Plasma-APIVersion": "2"
+}

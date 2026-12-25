@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="62" height="55">
+<g id="decoration-topleft"><rect width="11" height="34" fill="none"/><path d="M0 34V11A11 11 0 0 1 11 0V34Z" fill="#eff0f1"/></g>
+<rect id="decoration-top" x="11" width="40" height="34" fill="#eff0f1"/>
+<g id="decoration-topright" transform="translate(51 0)"><rect width="11" height="34" fill="none"/><path d="M0 0A11 11 0 0 1 11 11V34H0Z" fill="#eff0f1"/></g>
+<rect id="decoration-left" y="34" width="11" height="20" fill="#eff0f1"/>
+<rect id="decoration-center" x="11" y="34" width="40" height="20" fill="#eff0f1"/>
+<rect id="decoration-right" x="51" y="34" width="11" height="20" fill="#eff0f1"/>
+<rect id="decoration-bottomleft" y="54" width="11" height="1" fill="#c8cacd"/>
+<rect id="decoration-bottom" x="11" y="54" width="40" height="1" fill="#c8cacd"/>
+<rect id="decoration-bottomright" x="51" y="54" width="11" height="1" fill="#c8cacd"/>
+<g id="decoration-inactive-topleft"><rect width="11" height="34" fill="none"/><path d="M0 34V11A11 11 0 0 1 11 0V34Z" fill="#f7f7f8"/></g>
+<rect id="decoration-inactive-top" x="11" width="40" height="34" fill="#f7f7f8"/>
+<g id="decoration-inactive-topright" transform="translate(51 0)"><rect width="11" height="34" fill="none"/><path d="M0 0A11 11 0 0 1 11 11V34H0Z" fill="#f7f7f8"/></g>
+<rect id="decoration-inactive-left" y="34" width="11" height="20" fill="#f7f7f8"/>
+<rect id="decoration-inactive-center" x="11" y="34" width="40" height="20" fill="#f7f7f8"/>
+<rect id="decoration-inactive-right" x="51" y="34" width="11" height="20" fill="#f7f7f8"/>
+<rect id="decoration-inactive-bottomleft" y="54" width="11" height="1" fill="#c8cacd"/>
+<rect id="decoration-inactive-bottom" x="11" y="54" width="40" height="1" fill="#c8cacd"/>
+<rect id="decoration-inactive-bottomright" x="51" y="54" width="11" height="1" fill="#c8cacd"/>
+</svg>
