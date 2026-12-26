@@ -14,14 +14,7 @@ Sistema operacional para trabalho e jogos: kernel Linux oficial sem patches, bas
 
 ## Instalar
 
-1. Baixe as partes da ISO na [página de versões](https://github.com/joaorodriguesoliveira/OS-PROPRIO/releases) e junte tudo em um arquivo só. No Prompt de Comando do Windows, dentro da pasta dos downloads:
-
-   ```bat
-   copy /b os-proprio-1.0-amd64.iso.parte1+os-proprio-1.0-amd64.iso.parte2 os-proprio-1.0-amd64.iso
-   certutil -hashfile os-proprio-1.0-amd64.iso SHA256
-   ```
-
-   O código que o segundo comando mostra deve ser igual ao do arquivo `.sha256`.
+1. Baixe na Biblioteca do projeto OS PROPRIO, no Claude, as 6 partes da ISO e o `juntar.bat`, todos para a mesma pasta. Abra o `juntar.bat`: ele monta `os-proprio-1.0-amd64.iso` e confere se está certa. A ISO tem 2,6 GB, por isso não cabe no repositório. Você também pode gerar a sua com os passos de [Construir](#construir).
 1. Grave a ISO em um pendrive de 8 GB ou mais com [Rufus](https://rufus.ie) ou [balenaEtcher](https://etcher.balena.io). O pendrive é apagado.
 1. Na BIOS do PC, **desligue o Secure Boot**. O kernel é seu, então não tem a assinatura da Microsoft.
 1. Inicie pelo pendrive, experimente e abra **Instalar o OS Próprio**.
