@@ -42,7 +42,7 @@ A tecla Windows faz o papel da Command:
 
 ## O que já foi testado
 
-Em máquina virtual, sem placa NVIDIA: iniciar pelo pendrive, instalar em disco UEFI, entrar no sistema instalado, desktop, dock, menus, busca, colar e fechar janela pelo teclado, e os ajustes de memória, rede e `ntsync`. O driver da NVIDIA compila para este kernel, e a lista oficial dele inclui a GTX 1660.
+Em máquina virtual, sem placa NVIDIA: iniciar pelo pendrive, instalar em disco (BIOS e UEFI), entrar no sistema instalado, desktop, dock, menus, busca, colar e fechar janela pelo teclado, e os ajustes de memória, rede e `ntsync`. O driver da NVIDIA compila para este kernel, e a lista oficial dele inclui a GTX 1660.
 
 Ainda falta testar em um PC de verdade: a GTX 1660 em uso, jogos, Steam, o Modo Jogo, som, Wi-Fi e suspensão.
 
