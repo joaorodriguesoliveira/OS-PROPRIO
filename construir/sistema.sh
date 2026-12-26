@@ -47,6 +47,7 @@ chroot "$raiz" sh -c '
   echo osproprio > /etc/hostname
   printf "127.0.0.1 localhost\n127.0.1.1 osproprio\n::1 localhost ip6-localhost ip6-loopback\n" > /etc/hosts
   sed -i "s/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT=\"quiet splash nowatchdog\"/; s/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=\"OS Proprio\"/" /etc/default/grub
+  printf "OS Próprio \\\\n \\\\l\\n\\n" > /etc/issue
   gtk-update-icon-cache -qf /usr/share/icons/hicolor || true
   plymouth-set-default-theme breeze || true
   getent group gamemode > /dev/null || groupadd --system gamemode
@@ -61,6 +62,6 @@ chroot "$raiz" sh -c '
 chroot "$raiz" apt-get clean
 rm -rf "$raiz"/tmp/* "$raiz"/var/lib/apt/lists/* "$raiz/usr/sbin/policy-rc.d" \
   "$raiz/etc/apt/apt.conf.d/99ca-extra" "$raiz"/var/log/*.log "$raiz"/var/log/apt/*
-rm -f "$raiz/etc/resolv.conf"
+rm -f "$raiz/etc/resolv.conf" "$raiz/var/lib/dbus/machine-id"
 : > "$raiz/etc/machine-id"
 echo "Sistema pronto em $raiz"

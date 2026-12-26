@@ -10,11 +10,21 @@ Sistema operacional para trabalho e jogos: kernel Linux oficial sem patches, bas
 | Desktop | KDE Plasma (Wayland) com barra no topo e dock |
 | Jogos | Steam, gamescope, GameMode, MangoHud, vkBasalt, Lutris e Wine |
 
+![Desktop do OS Próprio](imagens/desktop.png)
+
 ## Instalar
 
+1. Baixe as partes da ISO na [página de versões](https://github.com/joaorodriguesoliveira/OS-PROPRIO/releases) e junte tudo em um arquivo só. No Prompt de Comando do Windows, dentro da pasta dos downloads:
+
+   ```bat
+   copy /b os-proprio-1.0-amd64.iso.parte1+os-proprio-1.0-amd64.iso.parte2 os-proprio-1.0-amd64.iso
+   certutil -hashfile os-proprio-1.0-amd64.iso SHA256
+   ```
+
+   O código que o segundo comando mostra deve ser igual ao do arquivo `.sha256`.
 1. Grave a ISO em um pendrive de 8 GB ou mais com [Rufus](https://rufus.ie) ou [balenaEtcher](https://etcher.balena.io). O pendrive é apagado.
-2. Na BIOS do PC, **desligue o Secure Boot**. O kernel é seu, então não tem a assinatura da Microsoft.
-3. Inicie pelo pendrive, experimente e abra **Instalar o OS Próprio**.
+1. Na BIOS do PC, **desligue o Secure Boot**. O kernel é seu, então não tem a assinatura da Microsoft.
+1. Inicie pelo pendrive, experimente e abra **Instalar o OS Próprio**.
 
 Instalar com a opção de apagar o disco remove o que estiver nele, inclusive o Windows. Faça uma cópia do que for importante antes.
 
@@ -36,6 +46,12 @@ A tecla Windows faz o papel da Command:
 **Jogar:** abra a Steam no dock. Para prioridade e medidor de FPS, coloque `jogo %command%` nas opções de inicialização do jogo. Para uma tela no estilo do SteamOS, saia da sessão e escolha **Modo Jogo** na tela de entrada.
 
 **Tema escuro:** Configurações do sistema > Tema global > OS Próprio Escuro.
+
+## O que já foi testado
+
+Em máquina virtual, sem placa NVIDIA: iniciar pelo pendrive, instalar em disco UEFI, entrar no sistema instalado, desktop, dock, menus, busca, colar e fechar janela pelo teclado, e os ajustes de memória, rede e `ntsync`. O driver da NVIDIA compila para este kernel, e a lista oficial dele inclui a GTX 1660.
+
+Ainda falta testar em um PC de verdade: a GTX 1660 em uso, jogos, Steam, o Modo Jogo, som, Wi-Fi e suspensão.
 
 ## Construir
 
@@ -61,4 +77,5 @@ O kernel é compilado aqui, então **não se atualiza sozinho**. Quando sair uma
 - `pacotes/`: programas instalados
 - `sistema/`: arquivos copiados para dentro do sistema (ajustes, visual, instalador)
 - `construir/`: scripts que geram o kernel, o sistema e a ISO
+- `imagens/`: capturas de tela
 - `ferramentas/`: gera o papel de parede, o logotipo e as janelas

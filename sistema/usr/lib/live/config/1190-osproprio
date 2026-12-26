@@ -12,3 +12,13 @@ if [ -d "/home/$usuario" ] && [ -e /usr/share/applications/instalar-osproprio.de
   chmod +x "$area/instalar-osproprio.desktop"
   chown -R "$usuario:" "$area"
 fi
+# A tela não apaga, não bloqueia e o PC não suspende no meio da instalação.
+conf="/home/$usuario/.config"
+if [ -d "/home/$usuario" ]; then
+  mkdir -p "$conf"
+  for modo in AC Battery LowBattery; do
+    printf '[%s][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[%s][SuspendAndShutdown]\nAutoSuspendAction=0\n\n' "$modo" "$modo"
+  done > "$conf/powerdevilrc"
+  printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$conf/kscreenlockerrc"
+  chown -R "$usuario:" "$conf"
+fi

@@ -12,7 +12,7 @@ strings:
     shortVersion: "1.0"
     versionedName: "OS Próprio 1.0"
     shortVersionedName: "OS Próprio 1.0"
-    bootloaderEntryName: "osproprio"
+    bootloaderEntryName: "OS Proprio"
     productUrl: "https://github.com/joaorodriguesoliveira/OS-PROPRIO"
     supportUrl: "https://github.com/joaorodriguesoliveira/OS-PROPRIO"
 sidebar: widget

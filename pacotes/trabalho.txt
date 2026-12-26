@@ -10,7 +10,6 @@ plasma-systemmonitor
 plasma-discover
 plasma-discover-backend-flatpak
 plasma-browser-integration
-plasma-workspace-wallpapers
 kde-config-gtk-style
 breeze-gtk-theme
 kde-config-screenlocker
