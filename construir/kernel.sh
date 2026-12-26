@@ -32,7 +32,8 @@ mkdir -p "$raiz/src/os" "$repo/saida/kernel"
 cp "$repo"/kernel/* "$raiz/src/os/"
 chroot "$raiz" /src/os/configurar.sh "/src/linux-$versao" \
   "/usr/src/linux-config-$serie/config.amd64_none_amd64.xz"
-chroot "$raiz" make -C "/src/linux-$versao" -j"$(nproc)" \
+# Sem o pacote de depuração, que ocupa gigabytes
+chroot "$raiz" env DEB_BUILD_PROFILES=pkg.linux-upstream.nokerneldbg make -C "/src/linux-$versao" -j"$(nproc)" \
   KBUILD_BUILD_USER=osproprio KBUILD_BUILD_HOST=osproprio KDEB_PKGVERSION="$versao-1" bindeb-pkg
 cp "$raiz"/src/linux-{image,headers}-"$versao"-osproprio_"$versao"-1_amd64.deb "$repo/saida/kernel/"
 ls -lh "$repo/saida/kernel"

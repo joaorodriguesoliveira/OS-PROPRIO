@@ -77,3 +77,12 @@ libreoffice-l10n-pt-br
 hunspell-pt-br
 timeshift
 flatpak
+# Serviços do desktop
+upower
+rtkit
+xdg-user-dirs
+avahi-daemon
+libnss-mdns
+kio-admin
+gstreamer1.0-libav
+gstreamer1.0-plugins-bad

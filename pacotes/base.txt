@@ -2,6 +2,8 @@
 systemd-sysv
 dbus-user-session
 live-boot
+live-config
+user-setup
 live-config-systemd
 initramfs-tools
 zstd
@@ -15,8 +17,15 @@ dosfstools
 exfatprogs
 ntfs-3g
 calamares
+rsync
+squashfs-tools
+cryptsetup
+cryptsetup-initramfs
+keyutils
+qml6-module-qtquick-window
 plymouth
 plymouth-theme-breeze
+plymouth-label
 sudo
 locales
 console-setup

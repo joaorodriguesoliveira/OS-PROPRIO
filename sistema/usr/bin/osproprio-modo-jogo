@@ -6,4 +6,4 @@ export GBM_BACKEND=${GBM_BACKEND:-$( [ -e /proc/driver/nvidia/version ] && echo 
 [ -n "$GBM_BACKEND" ] || unset GBM_BACKEND
 log="${XDG_STATE_HOME:-$HOME/.local/state}/modo-jogo.log"
 mkdir -p "$(dirname "$log")"
-exec gamescope --steam --mangoapp -- steam -gamepadui > "$log" 2>&1
+exec gamescope --steam -- steam -gamepadui > "$log" 2>&1

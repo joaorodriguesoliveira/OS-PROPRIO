@@ -1,0 +1,14 @@
+#!/bin/sh
+# Só no pendrive: entra direto no desktop e deixa o instalador na área de trabalho.
+usuario=osproprio
+for p in $(cat /proc/cmdline); do
+  case "$p" in username=*) usuario=${p#username=} ;; esac
+done
+printf '[Autologin]\nUser=%s\nSession=plasma\nRelogin=true\n' "$usuario" > /etc/sddm.conf
+area="/home/$usuario/Área de trabalho"
+if [ -d "/home/$usuario" ] && [ -e /usr/share/applications/instalar-osproprio.desktop ]; then
+  mkdir -p "$area"
+  cp /usr/share/applications/instalar-osproprio.desktop "$area/"
+  chmod +x "$area/instalar-osproprio.desktop"
+  chown -R "$usuario:" "$area"
+fi

@@ -23,5 +23,5 @@ theme=__aurorae__svg__OSProprioEscuro
 ButtonsOnLeft=XIA
 ButtonsOnRight=
 
-[KSplash]
-Theme=org.osproprio.escuro
+[ksplashrc][KSplash]
+Theme=org.kde.breeze.desktop
