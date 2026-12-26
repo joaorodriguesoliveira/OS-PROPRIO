@@ -14,7 +14,7 @@ Sistema operacional para trabalho e jogos: kernel Linux oficial sem patches, bas
 
 ## Instalar
 
-1. Baixe na Biblioteca do projeto OS PROPRIO, no Claude, as 6 partes da ISO e o `juntar.bat`, todos para a mesma pasta. Abra o `juntar.bat`: ele monta `os-proprio-1.0-amd64.iso` e confere se está certa. A ISO tem 2,6 GB, por isso não cabe no repositório. Você também pode gerar a sua com os passos de [Construir](#construir).
+1. Abra a página [Gerar ISO](https://github.com/joaorodriguesoliveira/OS-PROPRIO/actions/workflows/iso.yml) com sua conta do GitHub aberta, entre na execução verde mais recente e baixe `os-proprio-1.0-amd64.iso` em **Artifacts**. É um arquivo só, de 2,6 GB, e o GitHub o guarda por 90 dias. Para gerar outro, clique em **Run workflow** nessa página.
 1. Grave a ISO em um pendrive de 8 GB ou mais com [Rufus](https://rufus.ie) ou [balenaEtcher](https://etcher.balena.io). O pendrive é apagado.
 1. Na BIOS do PC, **desligue o Secure Boot**. O kernel é seu, então não tem a assinatura da Microsoft.
 1. Inicie pelo pendrive, experimente e abra **Instalar o OS Próprio**.
@@ -48,7 +48,7 @@ Ainda falta testar em um PC de verdade: a GTX 1660 em uso, jogos, Steam, o Modo 
 
 ## Construir
 
-Em um Debian ou Ubuntu com 60 GB livres:
+O GitHub já faz isso a cada mudança no sistema, com o teste de início em BIOS e em UEFI (`.github/workflows/iso.yml`). Para fazer no seu PC, use um Debian ou Ubuntu com 60 GB livres:
 
 ```sh
 sudo apt install debootstrap debian-archive-keyring curl rsync squashfs-tools xorriso mtools \
@@ -71,4 +71,4 @@ O kernel é compilado aqui, então **não se atualiza sozinho**. Quando sair uma
 - `sistema/`: arquivos copiados para dentro do sistema (ajustes, visual, instalador)
 - `construir/`: scripts que geram o kernel, o sistema e a ISO
 - `imagens/`: capturas de tela
-- `ferramentas/`: gera o papel de parede, o logotipo e as janelas
+- `ferramentas/`: gera o papel de parede, o logotipo e as janelas, e testa a ISO
