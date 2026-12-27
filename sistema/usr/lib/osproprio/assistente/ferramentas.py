@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.parse
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -63,6 +64,7 @@ class Execucao:
         self.leu_de_fora = False
         self.imagem = None
         self.manter_pausado = False
+        self.mostrar_janela = lambda sim: None
 
     def usar(self, nome, argumentos):
         self.imagem = None
@@ -168,7 +170,12 @@ def escrever_email(eu, assunto: str, texto: str, para: str = ""):
 @ferramenta("Olha a tela agora e, se estiver assistindo junto, conta o que foi dito no vídeo nos últimos minutos. "
             "Use para qualquer pergunta sobre o vídeo, a imagem, uma pessoa ou um texto na tela.", le_de_fora=True)
 def ver_tela(eu):
-    eu.imagem = video.foto_da_tela()
+    eu.mostrar_janela(False)  # a janela do assistente cobriria parte do vídeo
+    time.sleep(0.4)
+    try:
+        eu.imagem = video.foto_da_tela()
+    finally:
+        eu.mostrar_janela(True)
     resultado = {"ok": "A imagem da tela vem a seguir."}
     if eu.plateia.ligada:
         resultado["titulo"] = video.titulo()

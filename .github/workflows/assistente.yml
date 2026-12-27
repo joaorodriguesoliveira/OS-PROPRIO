@@ -27,6 +27,7 @@ jobs:
           sudo apt-get install -y debootstrap debian-archive-keyring
           sudo bash -euc '
             . construir/comum.sh
+            mkdir -p obra
             criar_debian obra/raiz
             entrar "$PWD/obra/raiz"
             chroot obra/raiz env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \

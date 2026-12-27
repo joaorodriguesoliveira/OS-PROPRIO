@@ -54,6 +54,7 @@ class Assistente(QObject):
         self.plateia = video.Plateia(self.ouvido)
         self.cerebro = cerebro.Cerebro()
         self.execucao = ferramentas.Execucao(self.plateia, self._confirmar)
+        self.execucao.mostrar_janela = self.mostrar.emit
         self.pedidos = queue.Queue()
         self.interromper = threading.Event()   # para de ouvir pelo nome
         self.cancelar = threading.Event()      # para a conversa atual

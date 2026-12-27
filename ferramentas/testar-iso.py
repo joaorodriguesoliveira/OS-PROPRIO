@@ -19,6 +19,22 @@ from pathlib import Path
 ESPERA = int(os.environ.get("ESPERA", "600"))  # segundos para o desktop abrir
 KVM = os.access("/dev/kvm", os.W_OK)
 OVMF = Path("/usr/share/OVMF")
+# Abre o assistente e procura o azul da bola dele no canto da foto que ele mesmo tira
+JANELA = """
+import subprocess, sys, time
+sys.path.insert(0, "/usr/lib/osproprio/assistente")
+import video
+from PySide6.QtGui import QColor, QImage
+subprocess.run(["assistente"], timeout=60)
+for _ in range(10):
+    time.sleep(3)
+    foto = QImage.fromData(video.foto_da_tela())
+    cores = [QColor(foto.pixel(x, y)) for x in range(foto.width() * 3 // 4, foto.width(), 2) for y in range(0, 160, 2)]
+    azuis = sum(c.red() < 80 and c.green() > 90 and c.blue() > 230 for c in cores)
+    if azuis > 60:
+        print("sim", end="")
+        break
+"""
 CONFERIR = """
 until pgrep -x plasmashell; do sleep 2; done
 sleep 30
@@ -27,6 +43,11 @@ echo "desktop=$(pgrep -xc plasmashell)"
 echo "instalador=$(ls /home/*/*/instalar-osproprio.desktop | wc -l)"
 echo "driver=$(modinfo -F version nvidia)"
 echo "ntsync=$(test -c /dev/ntsync && echo sim)"
+echo '@JANELA@' | base64 -d > /tmp/janela.py
+usuario=$(id -nu 1000)
+echo "janela=$(cd /tmp; runuser -u $usuario -- env HOME=/home/$usuario XDG_RUNTIME_DIR=/run/user/1000 \\
+  DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus WAYLAND_DISPLAY=wayland-0 XDG_CURRENT_DESKTOP=KDE \\
+  QT_QPA_PLATFORM=wayland LANG=pt_BR.UTF-8 python3 /tmp/janela.py 2>/tmp/janela.log || tail -c 300 /tmp/janela.log | tr '\\n' ' ')"
 echo "assistente=$(pgrep -fc assistente/app.py)"
 echo "falhas=$(systemctl --failed --plain --no-legend | cut -d' ' -f1 | xargs)"
 echo "fim=sim"
@@ -41,6 +62,7 @@ def credencial(nome, texto):
     return ["-smbios", f"type=11,value=io.systemd.credential.binary:{nome}={b64(texto)}"]
 
 
+CONFERIR = CONFERIR.replace("@JANELA@", b64(JANELA))
 SERVICO = f"""[Service]
 Type=simple
 ExecStart=/bin/bash -c 'echo {b64(CONFERIR)} | base64 -d | bash'
@@ -89,6 +111,7 @@ def testar(iso, pasta, foto, uefi):
         return ["o desktop não abriu a tempo"]
     problemas = [n for n in ("kernel", "driver", "ntsync") if not achado.get(n)]
     problemas += [n for n in ("desktop", "instalador", "assistente") if achado.get(n, "0") == "0"]
+    problemas += ["janela do assistente"] if achado.get("janela") != "sim" else []
     # A loja Flathub depende da internet e tenta de novo depois
     return problemas + [f for f in achado["falhas"].split() if f != "osproprio-flathub.service"]
 
