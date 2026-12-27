@@ -6,7 +6,9 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-guf6sc]
-    paths: [kernel/**, pacotes/**, sistema/**, construir/**, ferramentas/testar-iso.py, .github/workflows/iso.yml]
+    paths: &pastas [kernel/**, pacotes/**, sistema/**, construir/**, ferramentas/testar-iso.py, .github/workflows/iso.yml]
+  pull_request:
+    paths: *pastas
 
 permissions:
   contents: read

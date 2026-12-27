@@ -22,7 +22,8 @@ cp "$repo"/sistema/usr/share/keyrings/* "$raiz/usr/share/keyrings/"
 chroot "$raiz" dpkg --add-architecture i386
 chroot "$raiz" apt-get update
 chroot "$raiz" apt-get full-upgrade -y
-chroot "$raiz" apt-get install -y --no-install-recommends $(pacotes base) $(pacotes trabalho) $(pacotes jogos)
+chroot "$raiz" apt-get install -y --no-install-recommends $(pacotes base) $(pacotes trabalho) $(pacotes jogos) \
+  $(pacotes assistente)
 
 # Kernel antes do driver: a instalação do driver já compila o módulo para ele
 mkdir -p "$raiz/tmp/kernel"
@@ -34,6 +35,7 @@ chroot "$raiz" modinfo -k "$kernel" -F version nvidia   # falha aqui se o driver
 
 # Arquivos do OS Próprio
 cp -r --no-preserve=ownership "$repo/sistema/." "$raiz/"
+"$repo/construir/assistente.sh" "$raiz"
 mv "$raiz/usr/lib/os-release.osproprio" "$raiz/tmp/os-release"
 chroot "$raiz" sh -c '
   dpkg-divert --quiet --add --rename --divert /usr/lib/os-release.debian /usr/lib/os-release

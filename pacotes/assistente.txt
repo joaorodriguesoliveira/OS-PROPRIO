@@ -1,0 +1,14 @@
+# Assistente de voz
+python3-pyside6.qtquick
+python3-pyside6.qtqml
+python3-pyside6.qtwidgets
+python3-pyside6.qtnetwork
+qml6-module-org-kde-layershell
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
+python3-icalendar
+python3-recurring-ical-events
+python3-numpy
+pulseaudio-utils
+playerctl
+libgomp1

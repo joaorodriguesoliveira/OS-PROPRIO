@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Assistente de voz
+Comment=Pergunte ou peça algo falando
+Exec=/usr/bin/assistente
+Icon=osproprio-assistente
+Terminal=false
+Categories=Utility;
+Keywords=Sofia;voz;assistente;
+X-KDE-Shortcuts=Meta+Shift+Space

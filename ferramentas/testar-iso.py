@@ -27,6 +27,7 @@ echo "desktop=$(pgrep -xc plasmashell)"
 echo "instalador=$(ls /home/*/*/instalar-osproprio.desktop | wc -l)"
 echo "driver=$(modinfo -F version nvidia)"
 echo "ntsync=$(test -c /dev/ntsync && echo sim)"
+echo "assistente=$(pgrep -fc assistente/app.py)"
 echo "falhas=$(systemctl --failed --plain --no-legend | cut -d' ' -f1 | xargs)"
 echo "fim=sim"
 """
@@ -87,7 +88,7 @@ def testar(iso, pasta, foto, uefi):
     if "fim" not in achado:
         return ["o desktop não abriu a tempo"]
     problemas = [n for n in ("kernel", "driver", "ntsync") if not achado.get(n)]
-    problemas += [n for n in ("desktop", "instalador") if achado.get(n, "0") == "0"]
+    problemas += [n for n in ("desktop", "instalador", "assistente") if achado.get(n, "0") == "0"]
     # A loja Flathub depende da internet e tenta de novo depois
     return problemas + [f for f in achado["falhas"].split() if f != "osproprio-flathub.service"]
 
