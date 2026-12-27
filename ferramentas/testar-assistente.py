@@ -165,7 +165,7 @@ class Pessoa:
         self.nome_ligado = ligado
 
 
-soltos = []
+soltos, popen = [], subprocess.Popen
 recepcao.subprocess.Popen = lambda c, **_: soltos.append(c[0])
 recepcao.Recepcao.internet = lambda s: True
 p = Pessoa("Me chama de João", None, None)
@@ -175,7 +175,7 @@ p = Pessoa("pode", "escuro", "talvez", "não quero", "sim")
 recepcao.Recepcao(p).primeiro_uso()
 conferir("recepção: continua e termina", p.baixando and p.nome_ligado is False and app.config.ler()["recebido"]
          and soltos == ["plasma-apply-lookandfeel", "thunderbird"], (p.falas, soltos))
-recepcao.subprocess.Popen = subprocess.Popen
+subprocess.Popen = popen
 
 # Ouvir e falar. A voz sintética varia a cada vez, então um erro é aceito.
 conferir("texto para falar", para_falar("**Às 15:30**, veja https://www.x.com/abc 😀") == "Às 15 horas e 30, veja x.com",
