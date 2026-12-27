@@ -15,6 +15,7 @@ sys.path.insert(0, "/usr/lib/osproprio/python")
 import sherpa_onnx  # noqa: E402
 
 TAXA = 16000
+DORA = 42  # voz feminina brasileira do Kokoro (pf_dora)
 PAUSA = np.zeros(int(TAXA * 0.3), np.float32)
 # Palavras que o reconhecimento deve preferir
 PALAVRAS = ["Abre o Firefox", "Firefox", "Abre a Steam", "Steam", "Thunderbird", "Discord",
@@ -141,12 +142,12 @@ class Voz:
         with self.trava:
             if not self.sintetizador:
                 pasta = config.VOZ / "voz"
-                vits = sherpa_onnx.OfflineTtsVitsModelConfig(
-                    model=str(pasta / "voz.onnx"), tokens=str(pasta / "tokens.txt"),
-                    data_dir=str(pasta / "espeak-ng-data"))
+                kokoro = sherpa_onnx.OfflineTtsKokoroModelConfig(
+                    model=str(pasta / "model.onnx"), voices=str(pasta / "voices.bin"),
+                    tokens=str(pasta / "tokens.txt"), data_dir=str(pasta / "espeak-ng-data"), lang="pt-br")
                 self.sintetizador = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
-                    model=sherpa_onnx.OfflineTtsModelConfig(vits=vits, num_threads=2)))
-            som = self.sintetizador.generate(texto, sid=0, speed=1.0)
+                    model=sherpa_onnx.OfflineTtsModelConfig(kokoro=kokoro, num_threads=4)))
+            som = self.sintetizador.generate(texto, sid=DORA, speed=1.0)
         return np.array(som.samples, np.float32), som.sample_rate
 
     def dizer(self, texto):

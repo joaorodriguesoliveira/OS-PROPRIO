@@ -172,6 +172,7 @@ if "--sem-modelo" not in sys.argv:
         ("Coloca o volume em trinta por cento", "mudar_volume", "30"),
         ("Quero assistir um vídeo de receita de lasanha no YouTube", "abrir_na_internet", "youtube"),
         ("Quem é essa pessoa que está na tela?", "ver_tela", ""),
+        ("O que está acontecendo nesse vídeo?", "ver_tela", ""),
         ("Vamos assistir esse vídeo juntos", "assistir_junto", "true"),
         ("Escreve um email para o Carlos dizendo que vou atrasar dez minutos", "escrever_email", "atras"),
         ("Desmarca o dentista de amanhã", "apagar_compromisso", "a1b2"),

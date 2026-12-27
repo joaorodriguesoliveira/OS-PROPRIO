@@ -15,7 +15,7 @@ Sistema operacional para trabalho e jogos: kernel Linux oficial sem patches, bas
 
 ## Instalar
 
-1. Abra a página [Gerar ISO](https://github.com/joaorodriguesoliveira/OS-PROPRIO/actions/workflows/iso.yml) com sua conta do GitHub aberta, entre na execução verde mais recente e baixe `os-proprio-1.1-amd64.iso` em **Artifacts**. É um arquivo só, de cerca de 3,3 GB, e o GitHub o guarda por 90 dias. Para gerar outro, clique em **Run workflow** nessa página.
+1. Abra a página [Gerar ISO](https://github.com/joaorodriguesoliveira/OS-PROPRIO/actions/workflows/iso.yml) com sua conta do GitHub aberta, entre na execução verde mais recente e baixe `os-proprio-1.1-amd64.iso` em **Artifacts**. É um arquivo só, de cerca de 3,6 GB, e o GitHub o guarda por 90 dias. Para gerar outro, clique em **Run workflow** nessa página.
 1. Grave a ISO em um pendrive de 8 GB ou mais com [Rufus](https://rufus.ie) ou [balenaEtcher](https://etcher.balena.io). O pendrive é apagado.
 1. Na BIOS do PC, **desligue o Secure Boot**. O kernel é seu, então não tem a assinatura da Microsoft.
 1. Inicie pelo pendrive, experimente e abra **Instalar o OS Próprio**.
@@ -63,7 +63,7 @@ Aperte **Win + Shift + Espaço** ou clique na bola azul da barra e fale. Na prim
 
 **Limites:** é um modelo pequeno, que pode errar. Não sabe notícias nem fatos recentes; para isso, abre uma pesquisa. Após 5 minutos parada, devolve a memória de vídeo para os jogos.
 
-As peças são o modelo [Qwen3.5 4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) (Apache 2.0) no [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), o reconhecimento de fala [NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) (CC BY 4.0) e a voz [Piper](https://github.com/k2-fsa/sherpa-onnx) "faber" (CC0) no sherpa-onnx (Apache 2.0).
+As peças são o modelo [Qwen3.5 4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) (Apache 2.0) no [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), o reconhecimento de fala [NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) (CC BY 4.0) e a voz "Dora" do [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), os dois no [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0).
 
 ## O que já foi testado
 

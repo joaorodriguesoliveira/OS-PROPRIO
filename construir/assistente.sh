@@ -18,9 +18,9 @@ llama=b13735
 # Reconhecimento de fala: NVIDIA Parakeet TDT 0.6b v3 (CC-BY-4.0)
 baixar $modelos/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2 \
   45894326b0394a80b928be7f80dad937e94275acd0ebbd8de356c95f4d539f9d ouvido.tar.bz2 &
-# Voz: Piper pt_BR "faber" (CC0)
-baixar $modelos/tts-models/vits-piper-pt_BR-faber-medium.tar.bz2 \
-  7add3f923ad6bc25ca8a192805fd1a64d1b3893e4611c4a9719545a825039a83 voz.tar.bz2 &
+# Voz: Kokoro v1.0, que tem uma voz feminina brasileira (Apache-2.0)
+baixar $modelos/tts-models/kokoro-multi-lang-v1_0.tar.bz2 \
+  554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c voz.tar.bz2 &
 # Percebe quando alguém está falando: Silero VAD (MIT)
 baixar $modelos/asr-models/silero_vad.onnx \
   9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6 silero_vad.onnx &
@@ -36,8 +36,8 @@ for p in $(jobs -p); do wait "$p"; done
 
 mkdir -p "$voz/ouvido" "$voz/voz" "$raiz/usr/lib/osproprio/python" "$raiz/usr/lib/osproprio/llama"
 tar xjf "$tmp/ouvido.tar.bz2" -C "$voz/ouvido" --strip-components=1 --no-same-owner --exclude='*/test_wavs'
-tar xjf "$tmp/voz.tar.bz2" -C "$voz/voz" --strip-components=1 --no-same-owner
-mv "$voz/voz/pt_BR-faber-medium.onnx" "$voz/voz/voz.onnx"
+tar xjf "$tmp/voz.tar.bz2" -C "$voz/voz" --strip-components=1 --no-same-owner \
+  --exclude='*.fst' --exclude='*/dict' --exclude='*/lexicon-*'
 cp "$tmp/silero_vad.onnx" "$voz/"
 for w in sherpa sherpa-core; do
   python3 -m zipfile -e "$tmp/$w.whl" "$raiz/usr/lib/osproprio/python"
