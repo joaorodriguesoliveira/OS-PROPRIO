@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Assistente de voz
+Exec=/usr/bin/assistente --fundo
+Icon=osproprio-assistente
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

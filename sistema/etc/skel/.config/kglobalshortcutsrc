@@ -17,3 +17,6 @@ _launch=Meta+Space\tAlt+Space\tAlt+F2\tSearch
 FullScreenScreenShot=Meta+Shift+3\tShift+Print
 RectangularRegionScreenShot=Meta+Shift+4\tMeta+Shift+Print
 _launch=Meta+Shift+5\tPrint
+
+[services][osproprio-assistente.desktop]
+_launch=Meta+Shift+Space

@@ -1,0 +1,38 @@
+# Testa o assistente de voz com os modelos de verdade, em um Debian 13 só com o que ele usa.
+name: Testar assistente
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [sistema/usr/lib/osproprio/**, sistema/usr/share/osproprio/**, construir/assistente.sh,
+      pacotes/assistente.txt, ferramentas/testar-assistente.py, .github/workflows/assistente.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assistente-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Montar um Debian pequeno
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android
+          sudo apt-get update
+          sudo apt-get install -y debootstrap debian-archive-keyring
+          sudo bash -euc '
+            . construir/comum.sh
+            mkdir -p obra
+            criar_debian obra/raiz
+            entrar "$PWD/obra/raiz"
+            chroot obra/raiz env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              $(sed "/^#/d" pacotes/assistente.txt) libvulkan1 > /dev/null
+            cp -r --no-preserve=ownership sistema/usr/. obra/raiz/usr/
+            construir/assistente.sh obra/raiz'
+      - name: Testar
+        run: sudo ferramentas/testar-assistente.py obra/raiz

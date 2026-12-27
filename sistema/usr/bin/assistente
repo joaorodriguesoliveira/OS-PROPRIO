@@ -1,0 +1,3 @@
+#!/bin/sh
+# Assistente de voz. Sem opções: abre e começa a ouvir. --fundo: só fica pronto na barra.
+exec python3 /usr/lib/osproprio/assistente/app.py "$@"
