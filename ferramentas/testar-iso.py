@@ -38,7 +38,8 @@ subprocess.run(["assistente", "--dizer", "Instalar"], timeout=60)
 etapa = Path("/run/osproprio-instalador")
 aberto = esperar(lambda: etapa.exists() and etapa.read_text() == "0", 40)
 time.sleep(8)
-print("sim" if visto and aberto and bola() else f"bola {visto}, instalador {aberto}", end="")
+ficou = esperar(bola, 5)  # mais de uma foto: a bola clareia e escurece enquanto ela fala
+print("sim" if visto and aberto and ficou else f"apareceu {visto}, instalador {aberto}, ficou {ficou}", end="")
 """
 CONFERIR = """
 until pgrep -x plasmashell; do sleep 2; done
