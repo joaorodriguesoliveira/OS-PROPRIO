@@ -46,6 +46,8 @@ A tecla Windows faz o papel da Command:
 
 A Sofia aparece sozinha já no pendrive: explica cada etapa do instalador e responde às dúvidas comuns. Na primeira entrada do sistema instalado, ela pergunta seu nome e configura com você a internet, o visual, o e-mail e a agenda. Dá para responder falando, clicando ou escrevendo.
 
+![Sofia ao lado do instalador](imagens/sofia-instalador.jpg)
+
 Nessa parte ela segue um roteiro (`recepcao.py`) e funciona sem internet. A conversa livre começa depois de baixar o modelo de inteligência (3,4 GB), o que ela oferece na primeira entrada.
 
 Depois disso, aperte **Win + Shift + Espaço** ou clique na bola azul da barra e fale. Tudo roda neste computador, sem custo e sem enviar nada para fora.
