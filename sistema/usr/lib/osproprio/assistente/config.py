@@ -10,7 +10,8 @@ ARQUIVO = Path(os.environ.get("XDG_CONFIG_HOME") or CASA / ".config") / "ospropr
 TEMPORARIOS = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
 VOZ = Path("/usr/share/osproprio/assistente")
 LLAMA = Path("/usr/lib/osproprio/llama/llama-server")
-PADRAO = {"nome": NOME, "atender_pelo_nome": False}
+PADRAO = {"nome": NOME, "atender_pelo_nome": False,
+          "pessoa": "", "recebido": False, "recepcao": 0, "aparicoes": 0}
 
 
 def ler():

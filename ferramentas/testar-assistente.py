@@ -38,6 +38,7 @@ import app  # noqa: E402
 import cerebro  # noqa: E402
 import correio  # noqa: E402
 import ferramentas  # noqa: E402
+import recepcao  # noqa: E402
 import numpy as np  # noqa: E402
 from voz import TAXA, Ouvido, Voz, para_falar, simples  # noqa: E402
 
@@ -127,6 +128,54 @@ r, _ = ex.usar("abrir_na_internet", '{"texto": "http://golpe.com", "onde": "site
 conferir("trava: pede confirmação depois de ler e-mail", len(perguntas) == 1 and "cancelado" in r, r)
 r, _ = ex.usar("energia", '{"acao": "desligar"}')
 conferir("trava: desligar sempre pergunta", len(perguntas) == 2 and "cancelado" in r, r)
+
+# Recepção: o roteiro de quando o modelo ainda não foi baixado
+nomes = {"Pode me chamar de João.": "João", "Meu nome é Ana Clara": "Ana Clara", "me chamo claudia": "Claudia",
+         "O Pedro": "Pedro", "Osvaldo": "Osvaldo"}
+conferir("recepção: nome", all(recepcao.tirar_nome(t) == n for t, n in nomes.items()),
+         {t: recepcao.tirar_nome(t) for t in nomes})
+conferir("recepção: dúvidas", "sem apagar" not in recepcao.responder("Vai apagar o meu Windows?")
+         and "remove tudo" in recepcao.responder("Vai apagar o meu Windows?")
+         and "ao lado" in recepcao.responder("Dá pra manter o Windows?")
+         and recepcao.responder("Qual a capital da França?") == recepcao.NAO_SEI)
+
+
+class Pessoa:
+    """Responde à Sofia com o que estiver na lista; None é ficar calado."""
+    sim_ou_nao = staticmethod(app.Assistente.sim_ou_nao)
+    pessoa, baixando, nome_ligado = "", False, None
+
+    def __init__(self, *respostas):
+        self.respostas, self.falas = list(respostas), []
+
+    def contar(self, texto):
+        self.falas.append(texto)
+
+    def consultar(self, texto, opcoes, **_):
+        self.falas.append(texto)
+        return self.respostas.pop(0) if self.respostas else None
+
+    def mudar_pessoa(self, nome):
+        self.pessoa = nome
+
+    def baixar(self):
+        self.baixando = True
+
+    def atender_pelo_nome(self, ligado):
+        self.nome_ligado = ligado
+
+
+soltos = []
+recepcao.subprocess.Popen = lambda c, **_: soltos.append(c[0])
+recepcao.Recepcao.internet = lambda s: True
+p = Pessoa("Me chama de João", None, None)
+recepcao.Recepcao(p).primeiro_uso()
+conferir("recepção: para quando ninguém responde", app.config.ler()["recepcao"] == 2 and not app.config.ler()["recebido"], p.falas)
+p = Pessoa("pode", "escuro", "talvez", "não quero", "sim")
+recepcao.Recepcao(p).primeiro_uso()
+conferir("recepção: continua e termina", p.baixando and p.nome_ligado is False and app.config.ler()["recebido"]
+         and soltos == ["plasma-apply-lookandfeel", "thunderbird"], (p.falas, soltos))
+recepcao.subprocess.Popen = subprocess.Popen
 
 # Ouvir e falar. A voz sintética varia a cada vez, então um erro é aceito.
 conferir("texto para falar", para_falar("**Às 15:30**, veja https://www.x.com/abc 😀") == "Às 15 horas e 30, veja x.com",

@@ -21,6 +21,7 @@ import agenda  # noqa: E402
 import cerebro  # noqa: E402
 import config  # noqa: E402
 import ferramentas  # noqa: E402
+import recepcao  # noqa: E402
 import video  # noqa: E402
 from voz import Ouvido, Voz, simples  # noqa: E402
 
@@ -28,7 +29,7 @@ CANAL = "osproprio-assistente"
 DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 ESQUECER = 600   # segundos sem conversa até começar um assunto novo
 SIM = {"sim", "pode", "claro", "confirmo", "confirma", "isso", "ok", "okay", "beleza", "manda", "yes", "quero"}
-NAO = {"nao", "cancela", "cancelar", "para", "deixa", "negativo", "nunca", "no"}
+NAO = {"nao", "cancela", "cancelar", "deixa", "negativo", "nunca", "no"}
 
 INSTRUCOES = """Você é {nome}, assistente de voz do OS Próprio, um computador Linux. Fale português do Brasil.
 Sua resposta é lida em voz alta: seja direta, em uma a três frases curtas, sem listas, símbolos, emojis ou endereços.
@@ -49,7 +50,8 @@ class Assistente(QObject):
 
     def __init__(self):
         super().__init__()
-        self._d = {"estado": "parado", "pergunta": "", "resposta": "", "confirmacao": "", "progresso": 0.0}
+        self._d = {"estado": "parado", "pergunta": "", "resposta": "", "opcoes": [], "recebendo": False,
+                   "baixando": False, "progresso": 0.0}
         self.voz = Voz()
         self.ouvido = Ouvido()
         self.plateia = video.Plateia(self.ouvido)
@@ -59,7 +61,9 @@ class Assistente(QObject):
         self.pedidos = queue.Queue()
         self.interromper = threading.Event()   # para de ouvir pelo nome
         self.cancelar = threading.Event()      # para a conversa atual
-        self.decisao = queue.Queue()
+        self.respostas = queue.Queue()         # o que a pessoa clicou ou digitou
+        self.parar_download = threading.Event()
+        self.pessoa = config.ler()["pessoa"]
         self.parar_de_ouvir = threading.Event()
         self.mensagens, self.ultima = [], 0
         self.avisados = set()
@@ -77,7 +81,9 @@ class Assistente(QObject):
     estado = Property(str, lambda s: s._d["estado"], notify=mudou)
     pergunta = Property(str, lambda s: s._d["pergunta"], notify=mudou)
     resposta = Property(str, lambda s: s._d["resposta"], notify=mudou)
-    confirmacao = Property(str, lambda s: s._d["confirmacao"], notify=mudou)
+    opcoes = Property("QStringList", lambda s: s._d["opcoes"], notify=mudou)
+    recebendo = Property(bool, lambda s: s._d["recebendo"], notify=mudou)
+    baixando = Property(bool, lambda s: s._d["baixando"], notify=mudou)
     progresso = Property(float, lambda s: s._d["progresso"], notify=mudou)
     assistindo = Property(bool, lambda s: s.plateia.ligada, notify=mudou)
     chamado = Property(str, lambda s: s.nome, constant=True)
@@ -87,32 +93,57 @@ class Assistente(QObject):
     @Slot()
     def acionar(self):
         """O atalho: começa a ouvir, ou para o que estiver fazendo."""
-        if self._d["estado"] in ("ouvindo", "pensando", "falando", "confirmar"):
+        if self._d["estado"] in ("ouvindo", "pensando", "falando"):
             self.parar()
             return
         self._novo_pedido(None)
 
     @Slot(str)
     def perguntar(self, texto):
-        if texto.strip() and self._d["estado"] != "baixando":
+        texto = texto.strip()
+        if not texto:
+            return
+        if self._d["recebendo"] or self._d["opcoes"]:
+            self.escolher(texto)
+        else:
             self.parar()
-            self._novo_pedido(texto.strip())
+            self._novo_pedido(texto)
+
+    @Slot(str)
+    def escolher(self, opcao):
+        """A resposta a uma pergunta dela, clicada ou digitada."""
+        self.respostas.put(opcao)
+        self.interromper_fala()
+
+    def receber(self):
+        """Aparece sozinha no pendrive e na primeira entrada do sistema instalado."""
+        c = config.ler()
+        if not recepcao.no_pendrive():
+            if c["recebido"] or c["aparicoes"] >= 3:  # quem ignorou três vezes não quer
+                return
+            config.mudar(aparicoes=c["aparicoes"] + 1)
+        self._novo_pedido(None)
 
     def _novo_pedido(self, texto):
         self.mostrar.emit(True)
-        if self._d["estado"] == "baixando":
+        if recepcao.no_pendrive() or not config.ler()["recebido"]:
+            self.pedidos.put(recepcao.Recepcao)
+        elif not cerebro.instalado():
+            self._por(estado="parado" if self._d["baixando"] else "sem-cerebro", pergunta="",
+                      resposta="Ainda estou baixando minha inteligência. Eu aviso quando terminar."
+                      if self._d["baixando"] else "")
             return
-        if not cerebro.instalado():
-            self._por(estado="sem-cerebro", pergunta="", resposta="")
-            return
-        self.pedidos.put(texto)
+        else:
+            self.pedidos.put(texto)
         self.interromper.set()
 
     @Slot()
     def parar(self):
         self.cancelar.set()
+        self.interromper_fala()
+
+    def interromper_fala(self):
         self.parar_de_ouvir.set()
-        self.decisao.put(False)
         self.voz.calar()
 
     @Slot()
@@ -120,17 +151,18 @@ class Assistente(QObject):
         self.parar()
         self.mostrar.emit(False)
 
-    @Slot(bool)
-    def confirmar(self, sim):
-        self.decisao.put(sim)
-        self.parar_de_ouvir.set()
-
     @Slot()
     def baixar(self):
-        if self._d["estado"] != "baixando":
-            self.cancelar.clear()
-            self._por(estado="baixando", progresso=0.0, resposta="")
+        if not self._d["baixando"]:
+            self.parar_download.clear()
+            self._por(baixando=True, progresso=0.0, resposta="")
+            if self._d["estado"] == "sem-cerebro":
+                self._por(estado="parado")
             threading.Thread(target=self._baixar, daemon=True).start()
+
+    @Slot()
+    def cancelar_download(self):
+        self.parar_download.set()
 
     def _baixar(self):
         ultimo = 0
@@ -141,16 +173,18 @@ class Assistente(QObject):
                 ultimo = p
                 self._por(progresso=p)
         try:
-            cerebro.baixar(progresso, self.cancelar)
-            ola = f"Pronto. Eu sou a {self.nome}. Aperte Windows, Shift e Espaço para falar comigo."
-            self._por(estado="parado", resposta=ola)
-            self.voz.dizer(ola)
+            cerebro.baixar(progresso, self.parar_download)
+            texto = "Minha inteligência chegou. Agora pode me perguntar o que quiser."
         except cerebro.Cancelado:
-            self._por(estado="sem-cerebro", resposta="Parei. Quando quiser, continuo de onde estava.")
+            texto = "Parei de baixar. Quando quiser, continuo de onde estava."
         except Exception as erro:
-            texto = str(erro) if isinstance(erro, RuntimeError) else "A internet falhou. Tente de novo; continuo de onde parei."
             print("baixar:", repr(erro), file=sys.stderr)
-            self._por(estado="sem-cerebro", resposta=texto)
+            texto = str(erro) if isinstance(erro, RuntimeError) else (
+                "A internet falhou e o download parou. Quando quiser, continuo de onde estava.")
+        self._por(baixando=False)
+        if self._d["estado"] == "parado":
+            self._por(estado="parado" if cerebro.instalado() else "sem-cerebro", resposta=texto)
+        self._anunciar(texto)
 
     @Slot(bool)
     def atender_pelo_nome(self, ligado):
@@ -178,13 +212,16 @@ class Assistente(QObject):
             if pedido is Ellipsis:
                 continue
             try:
-                self._atender(pedido)
+                if pedido is recepcao.Recepcao:
+                    self._receber()
+                else:
+                    self._atender(pedido)
             except cerebro.Cancelado:
-                self._por(estado="parado", confirmacao="")
+                self._por(estado="parado", opcoes=[])
             except Exception as erro:
                 print("conversa:", repr(erro), file=sys.stderr)
                 self.mensagens = []
-                self._por(estado="parado", confirmacao="",
+                self._por(estado="parado", opcoes=[],
                           resposta=str(erro) if isinstance(erro, RuntimeError) else "Algo deu errado. Tente de novo.")
 
     def _esperar_nome(self):
@@ -233,7 +270,68 @@ class Assistente(QObject):
             if not self.execucao.manter_pausado:
                 for programa in tocando:
                     video.comando(programa, "play")
-            self._por(estado="parado", confirmacao="")
+            self._por(estado="parado", opcoes=[])
+
+    # A recepção (recepcao.py) conversa por aqui
+
+    def _receber(self):
+        self.cancelar.clear()
+        self.voz.calada.clear()
+        self._por(recebendo=True, pergunta="")
+        try:
+            recepcao.Recepcao(self).atender()
+        finally:
+            self._por(recebendo=False, estado="parado", opcoes=[])
+
+    def contar(self, texto):
+        """Fala e espera terminar."""
+        self._conferir_cancelado()
+        self._por(estado="falando", resposta=texto, opcoes=[])
+        self.voz.dizer(texto)
+        self.voz.esperar()
+        self._conferir_cancelado()
+
+    def consultar(self, texto, opcoes, espera=20, mostrar="", mudou=lambda: False):
+        """Fala e devolve a resposta dita, clicada ou digitada. None se ninguém respondeu ou se `mudou`."""
+        self._conferir_cancelado()
+        while not self.respostas.empty():
+            self.respostas.get()
+        self.parar_de_ouvir.clear()
+        atual = {"resposta": mostrar or texto} if texto else {}
+        self._por(estado="falando" if texto else "ouvindo", pergunta="", opcoes=opcoes, **atual)
+        if texto:
+            self.voz.dizer(texto)
+            self.voz.esperar()
+        dito = ""
+        if not self.parar_de_ouvir.is_set() and not mudou():
+            self._por(estado="ouvindo")
+            try:
+                dito = self._ouvir(espera, limpar=False)
+            except RuntimeError as erro:  # sem microfone: valem os botões e o teclado
+                print("ouvir:", erro, file=sys.stderr)
+                self.parar_de_ouvir.wait(max(espera, 120))
+        self._conferir_cancelado()
+        if not self.respostas.empty():
+            dito = self.respostas.get()
+        self._por(opcoes=[], **({"pergunta": dito, "estado": "pensando"} if dito else {}))
+        return dito or None
+
+    def _conferir_cancelado(self):
+        if self.cancelar.is_set():
+            raise cerebro.Cancelado
+
+    def dormir(self, segundos):
+        if self.cancelar.wait(segundos):
+            raise cerebro.Cancelado
+
+    def mudar_pessoa(self, nome):
+        self.pessoa = nome
+        config.mudar(pessoa=nome)
+
+    @staticmethod
+    def sim_ou_nao(texto):
+        palavras = set(simples(texto).split())
+        return False if palavras & NAO else True if palavras & SIM else None
 
     def _aquecer(self):
         try:
@@ -241,8 +339,9 @@ class Assistente(QObject):
         except Exception as erro:
             print("modelo:", erro, file=sys.stderr)
 
-    def _ouvir(self, espera=8):
-        self.parar_de_ouvir.clear()
+    def _ouvir(self, espera=8, limpar=True):
+        if limpar:
+            self.parar_de_ouvir.clear()
         if self.cancelar.is_set():
             return ""
         for som in self.ouvido.frases(self.parar_de_ouvir, espera, self.nivel_mudou.emit):
@@ -256,7 +355,8 @@ class Assistente(QObject):
             self.mensagens = []
             self.execucao.leu_de_fora = False
         if not self.mensagens:
-            self.mensagens = [{"role": "system", "content": INSTRUCOES.format(nome=self.nome)}]
+            self.mensagens = [{"role": "system", "content": INSTRUCOES.format(nome=self.nome)
+                              + (f"\nA pessoa se chama {self.pessoa}." if self.pessoa else "")}]
         self._encurtar()
         self.mensagens.append({"role": "user", "content": f"[{self._agora()}]\n{texto}"})
         inteira, frase = "", ""
@@ -305,27 +405,13 @@ class Assistente(QObject):
                 m["content"] = m["content"][:1500] + "… (cortado)"
 
     def _confirmar(self, pergunta):
-        while not self.decisao.empty():
-            self.decisao.get()
         self.voz.esperar()
-        self._por(estado="confirmar", confirmacao=pergunta)
-        self.voz.dizer(pergunta)
-        sim = None
-        for _ in range(3):
-            self.voz.esperar()
-            if self.decisao.empty():
-                palavras = set(simples(self._ouvir(10)).split())
-                if palavras & NAO:
-                    sim = False
-                elif palavras & SIM:
-                    sim = True
-            if not self.decisao.empty():
-                sim = self.decisao.get()
-            if sim is not None or self.cancelar.is_set():
+        for texto in (pergunta, "Diga sim ou não.", "Diga sim ou não."):
+            decisao = self.sim_ou_nao(self.consultar(texto, ["Sim", "Não"], espera=10, mostrar=pergunta) or "")
+            if decisao is not None:
                 break
-            self.voz.dizer("Diga sim ou não.")
-        self._por(estado="pensando", confirmacao="")
-        return bool(sim) and not self.cancelar.is_set()
+        self._por(estado="pensando")
+        return bool(decisao)
 
     # Lembretes e compromissos que estão chegando
 
@@ -389,7 +475,8 @@ def main():
     canal = QLocalSocket()
     canal.connectToServer(CANAL)
     if canal.waitForConnected(500):  # já está aberto: só avisa
-        canal.write(b"fundo" if fundo else b"acionar")
+        dizer = sys.argv[sys.argv.index("--dizer") + 1] if "--dizer" in sys.argv else ""
+        canal.write(f"dizer:{dizer}".encode() if dizer else b"fundo" if fundo else b"acionar")
         canal.waitForBytesWritten(500)
         return 0
     QLocalServer.removeServer(CANAL)
@@ -400,9 +487,15 @@ def main():
     agenda.preparar()
     eu = Assistente()
 
+    def pedir(texto):
+        if texto == "acionar":
+            eu.acionar()
+        elif texto.startswith("dizer:"):
+            eu.perguntar(texto.removeprefix("dizer:"))
+
     def chegou():
         c = servidor.nextPendingConnection()
-        c.readyRead.connect(lambda: eu.acionar() if bytes(c.readAll().data()) == b"acionar" else None)
+        c.readyRead.connect(lambda: pedir(bytes(c.readAll().data()).decode()))
         c.disconnected.connect(c.deleteLater)
     servidor.newConnection.connect(chegou)
 
@@ -418,8 +511,8 @@ def main():
     tique = QTimer(app, interval=1000)  # deixa o Python atender o SIGTERM
     tique.timeout.connect(lambda: None)
     tique.start()
-    if not fundo:
-        QTimer.singleShot(0, eu.acionar)
+    # No começo da sessão, espera o desktop aparecer antes de falar
+    QTimer.singleShot(6000 if fundo else 0, eu.receber if fundo else eu.acionar)
     codigo = app.exec()
     os._exit(codigo)  # as threads de som não seguram a saída
 

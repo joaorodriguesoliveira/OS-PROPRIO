@@ -29,5 +29,5 @@ menuentry "OS Proprio (video basico, se a tela ficar preta)" {
   initrd /live/initrd.img
 }
 G
-grub-mkrescue -o "$repo/saida/os-proprio-1.1-amd64.iso" "$iso" -- -volid OSPROPRIO
-(cd "$repo/saida" && sha256sum os-proprio-1.1-amd64.iso > os-proprio-1.1-amd64.iso.sha256 && ls -lh)
+grub-mkrescue -o "$repo/saida/os-proprio-1.2-amd64.iso" "$iso" -- -volid OSPROPRIO
+(cd "$repo/saida" && sha256sum os-proprio-1.2-amd64.iso > os-proprio-1.2-amd64.iso.sha256 && ls -lh)

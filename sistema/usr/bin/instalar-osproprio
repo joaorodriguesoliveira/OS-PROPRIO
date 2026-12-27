@@ -1,2 +1,5 @@
 #!/bin/sh
-exec sudo -E QT_QPA_PLATFORM=wayland XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" calamares
+# A Sofia acompanha as etapas pelo arquivo que a lateral do instalador escreve em /run.
+sudo rm -f /run/osproprio-instalador /run/osproprio-instalado
+exec sudo -E QT_QPA_PLATFORM=wayland XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
+  QML_XHR_ALLOW_FILE_WRITE=1 calamares

@@ -8,7 +8,7 @@ Window {
     property bool escuro: Application.styleHints.colorScheme === Qt.Dark
     property color tinta: escuro ? "#f5f5f7" : "#1d1d1f"
     property color apagada: escuro ? "#a1a1a6" : "#6e6e73"
-    property bool ocupada: ["ouvindo", "pensando", "falando", "confirmar"].includes(eu.estado)
+    property bool ocupada: ["ouvindo", "pensando", "falando"].includes(eu.estado)
     title: eu.chamado
     width: 400
     height: Math.min(cartao.implicitHeight + 20, 700)
@@ -17,8 +17,10 @@ Window {
     flags: Qt.FramelessWindowHint
 
     Camada.Window.scope: "assistente"
-    Camada.Window.layer: Camada.Window.LayerOverlay
-    Camada.Window.anchors: Camada.Window.AnchorTop | Camada.Window.AnchorRight
+    // Na recepção ela fica ao lado e reserva espaço, para não cobrir o instalador
+    Camada.Window.layer: eu.recebendo ? Camada.Window.LayerTop : Camada.Window.LayerOverlay
+    Camada.Window.anchors: eu.recebendo ? Camada.Window.AnchorRight : Camada.Window.AnchorTop | Camada.Window.AnchorRight
+    Camada.Window.exclusionZone: eu.recebendo ? width : 0
     Camada.Window.keyboardInteractivity: Camada.Window.KeyboardInteractivityOnDemand
 
     Connections {
@@ -112,7 +114,6 @@ Window {
                     }
                     Text {
                         text: ({ "ouvindo": "Ouvindo…", "pensando": "Pensando…", "falando": "Falando…",
-                                 "confirmar": "Preciso da sua confirmação", "baixando": "Baixando…",
                                  "sem-cerebro": "Falta um passo" })[eu.estado]
                               || (eu.assistindo ? "Assistindo junto" : "Toque na bola para falar")
                         color: janela.apagada
@@ -166,8 +167,9 @@ Window {
                 onClicked: eu.baixar()
             }
             RowLayout {
-                visible: eu.estado === "baixando"
+                visible: eu.baixando
                 spacing: 12
+                Text { text: "Baixando"; color: janela.apagada; font.pixelSize: 13 }
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 6
@@ -176,28 +178,28 @@ Window {
                     Rectangle { width: parent.width * eu.progresso; height: 6; radius: 3; color: "#0a7aff" }
                 }
                 Text { text: Math.floor(eu.progresso * 100) + "%"; color: janela.apagada; font.pixelSize: 13 }
-                Botao { text: "Parar"; onClicked: eu.parar() }
+                Botao { text: "Parar"; onClicked: eu.cancelar_download() }
             }
 
-            Text {
-                visible: eu.confirmacao !== ""
-                text: eu.confirmacao
+            Flow {
+                visible: eu.opcoes.length > 0
                 Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                textFormat: Text.PlainText
-                color: janela.tinta
-                font { pixelSize: 16; weight: Font.DemiBold }
-            }
-            RowLayout {
-                visible: eu.confirmacao !== ""
                 spacing: 10
-                Botao { text: "Sim"; forte: true; onClicked: eu.confirmar(true) }
-                Botao { text: "Não"; onClicked: eu.confirmar(false) }
+                Repeater {
+                    model: eu.opcoes
+                    Botao {
+                        required property string modelData
+                        required property int index
+                        text: modelData
+                        forte: index === 0
+                        onClicked: eu.escolher(modelData)
+                    }
+                }
             }
 
             TextField {
                 id: campo
-                visible: !["sem-cerebro", "baixando", "confirmar"].includes(eu.estado)
+                visible: eu.estado !== "sem-cerebro" && (!eu.baixando || eu.recebendo)
                 Layout.fillWidth: true
                 placeholderText: "Ou escreva aqui"
                 placeholderTextColor: janela.apagada

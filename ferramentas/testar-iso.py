@@ -19,21 +19,26 @@ from pathlib import Path
 ESPERA = int(os.environ.get("ESPERA", "600"))  # segundos para o desktop abrir
 KVM = os.access("/dev/kvm", os.W_OK)
 OVMF = Path("/usr/share/OVMF")
-# Abre o assistente e procura o azul da bola dele no canto da foto que ele mesmo tira
+# A Sofia aparece sozinha. O teste acha o azul da bola dela na foto da tela, responde que quer
+# instalar e confere se o instalador abriu e contou a etapa para ela.
 JANELA = """
 import subprocess, sys, time
+from pathlib import Path
 sys.path.insert(0, "/usr/lib/osproprio/assistente")
 import video
 from PySide6.QtGui import QColor, QImage
-subprocess.run(["assistente"], timeout=60)
-for _ in range(10):
-    time.sleep(3)
+def bola():
     foto = QImage.fromData(video.foto_da_tela())
-    cores = [QColor(foto.pixel(x, y)) for x in range(foto.width() * 3 // 4, foto.width(), 2) for y in range(0, 160, 2)]
-    azuis = sum(c.red() < 80 and c.green() > 90 and c.blue() > 230 for c in cores)
-    if azuis > 60:
-        print("sim", end="")
-        break
+    cores = [QColor(foto.pixel(x, y)) for x in range(foto.width() * 2 // 3, foto.width(), 3) for y in range(40, foto.height() - 100, 3)]
+    return sum(c.red() < 80 and c.green() > 90 and c.blue() > 230 for c in cores) > 60
+def esperar(teste, vezes=20):
+    return any(teste() or time.sleep(3) for _ in range(vezes))
+visto = esperar(bola)
+subprocess.run(["assistente", "--dizer", "Instalar"], timeout=60)
+etapa = Path("/run/osproprio-instalador")
+aberto = esperar(lambda: etapa.exists() and etapa.read_text() == "0", 40)
+time.sleep(8)
+print("sim" if visto and aberto and bola() else f"bola {visto}, instalador {aberto}", end="")
 """
 CONFERIR = """
 until pgrep -x plasmashell; do sleep 2; done
@@ -102,6 +107,10 @@ def testar(iso, pasta, foto, uefi):
             if (pasta / "serial").exists():
                 saida = (pasta / "serial").read_text(errors="replace")
         fotografar(pasta, foto)
+        if os.environ.get("FOTO_NO_LOG"):  # para ver a tela onde não dá para baixar os arquivos do teste
+            pequena = subprocess.run(["convert", str(foto), "-resize", "1100x", "-quality", "60", "jpg:-"],
+                                     capture_output=True).stdout
+            print("FOTO", foto.name, base64.b64encode(pequena).decode(), flush=True)
     finally:
         vm.kill()
         vm.wait()

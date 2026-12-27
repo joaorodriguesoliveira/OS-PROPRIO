@@ -15,10 +15,10 @@ Sistema operacional para trabalho e jogos: kernel Linux oficial sem patches, bas
 
 ## Instalar
 
-1. Abra a página [Gerar ISO](https://github.com/joaorodriguesoliveira/OS-PROPRIO/actions/workflows/iso.yml) com sua conta do GitHub aberta, entre na execução verde mais recente e baixe `os-proprio-1.1-amd64.iso` em **Artifacts**. É um arquivo só, de cerca de 3,6 GB, e o GitHub o guarda por 90 dias. Para gerar outro, clique em **Run workflow** nessa página.
+1. Abra a página [Gerar ISO](https://github.com/joaorodriguesoliveira/OS-PROPRIO/actions/workflows/iso.yml) com sua conta do GitHub aberta, entre na execução verde mais recente e baixe `os-proprio-1.2-amd64.iso` em **Artifacts**. É um arquivo só, de cerca de 3,6 GB, e o GitHub o guarda por 90 dias. Para gerar outro, clique em **Run workflow** nessa página.
 1. Grave a ISO em um pendrive de 8 GB ou mais com [Rufus](https://rufus.ie) ou [balenaEtcher](https://etcher.balena.io). O pendrive é apagado.
 1. Na BIOS do PC, **desligue o Secure Boot**. O kernel é seu, então não tem a assinatura da Microsoft.
-1. Inicie pelo pendrive, experimente e abra **Instalar o OS Próprio**.
+1. Inicie pelo pendrive. A Sofia aparece sozinha, pergunta se você quer instalar ou só experimentar e acompanha cada etapa da instalação.
 
 Instalar com a opção de apagar o disco remove o que estiver nele, inclusive o Windows. Faça uma cópia do que for importante antes.
 
@@ -44,7 +44,11 @@ A tecla Windows faz o papel da Command:
 
 ## Assistente de voz
 
-Aperte **Win + Shift + Espaço** ou clique na bola azul da barra e fale. Na primeira vez a Sofia pede para baixar o modelo de inteligência (3,4 GB). Depois tudo roda neste computador, sem custo e sem enviar nada para fora.
+A Sofia aparece sozinha já no pendrive: explica cada etapa do instalador e responde às dúvidas comuns. Na primeira entrada do sistema instalado, ela pergunta seu nome e configura com você a internet, o visual, o e-mail e a agenda. Dá para responder falando, clicando ou escrevendo.
+
+Nessa parte ela segue um roteiro (`recepcao.py`) e funciona sem internet. A conversa livre começa depois de baixar o modelo de inteligência (3,4 GB), o que ela oferece na primeira entrada.
+
+Depois disso, aperte **Win + Shift + Espaço** ou clique na bola azul da barra e fale. Tudo roda neste computador, sem custo e sem enviar nada para fora.
 
 | Peça, por exemplo | O que ela faz |
 | --- | --- |
@@ -82,7 +86,7 @@ sudo apt install debootstrap debian-archive-keyring curl rsync squashfs-tools xo
   dosfstools grub-pc-bin grub-efi-amd64-bin
 sudo construir/kernel.sh 7.3.11   # a parte demorada
 sudo construir/sistema.sh
-sudo construir/iso.sh             # saida/os-proprio-1.1-amd64.iso
+sudo construir/iso.sh             # saida/os-proprio-1.2-amd64.iso
 ```
 
 ## Atualizar
