@@ -69,7 +69,7 @@ jobs:
       - name: Gerar a ISO
         run: sudo construir/iso.sh
       - name: Testar a ISO
-        run: sudo ferramentas/testar-iso.py saida/os-proprio-1.0-amd64.iso saida/teste
+        run: sudo ferramentas/testar-iso.py saida/os-proprio-1.1-amd64.iso saida/teste
       - name: Guardar as imagens do teste
         if: always()
         uses: actions/upload-artifact@v7
@@ -79,11 +79,11 @@ jobs:
       - name: Entregar a ISO
         uses: actions/upload-artifact@v7
         with:
-          path: saida/os-proprio-1.0-amd64.iso
+          path: saida/os-proprio-1.1-amd64.iso
           archive: false
           retention-days: 90
           if-no-files-found: error
       - name: Resumo
         run: |
-          echo "::notice title=SHA256 da ISO::$(cat saida/os-proprio-1.0-amd64.iso.sha256)"
-          echo "ISO pronta: baixe \`os-proprio-1.0-amd64.iso\` em **Artifacts**." >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=SHA256 da ISO::$(cat saida/os-proprio-1.1-amd64.iso.sha256)"
+          echo "ISO pronta: baixe \`os-proprio-1.1-amd64.iso\` em **Artifacts**." >> "$GITHUB_STEP_SUMMARY"

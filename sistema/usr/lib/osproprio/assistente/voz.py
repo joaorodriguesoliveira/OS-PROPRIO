@@ -88,6 +88,7 @@ class Ouvido:
         c.silero_vad.model = str(config.VOZ / "silero_vad.onnx")
         c.silero_vad.min_silence_duration = 0.8
         c.silero_vad.max_speech_duration = 25
+        c.silero_vad.min_speech_duration = 0.1  # um "sim" dura uns 0,3 s
         c.sample_rate = TAXA
         detector = sherpa_onnx.VoiceActivityDetector(c, buffer_size_in_seconds=40)
         bloco, calado, processo = 512, 0, gravador()
@@ -156,6 +157,12 @@ class Voz:
 
     def calar(self):
         self.calada.set()
+        try:
+            while True:
+                self.fila.get_nowait()
+                self.fila.task_done()
+        except queue.Empty:
+            pass
         saida = self.saida
         if saida:
             saida.kill()
